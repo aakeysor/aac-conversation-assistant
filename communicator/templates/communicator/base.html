@@ -1,0 +1,138 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description"
+          content="AAC communication app with AI-powered speech assistance">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style"
+          content="black-translucent">
+
+    <title>{% block title %}AAC Communicator{% endblock %}</title>
+
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Atkinson Hyperlegible — designed by the Braille Institute
+         for maximum legibility in assistive/medical interfaces -->
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+          rel="stylesheet">
+
+    <!-- Lucide icons via CDN (same icon set as the Figma design) -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- App stylesheet -->
+    <link rel="stylesheet" href="{% static 'communicator/css/board.css' %}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Skip-to-content link for screen reader users -->
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <div id="app" class="app-shell">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Emotion Picker Modal (shared across all pages) -->
+    <div id="emotion-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-card" role="dialog"
+             aria-label="Choose an emotion for your voice">
+            <div class="modal-header">
+                <h2 class="modal-title">How would you like to say this?</h2>
+                <p class="modal-subtitle" id="modal-phrase-preview"></p>
+            </div>
+            <div class="modal-body">
+                <div class="emotion-grid" id="emotion-grid">
+                    {% for emotion in emotions %}
+                    <button class="emotion-btn"
+                            data-emotion-id="{{ emotion.id }}"
+                            data-emotion-name="{{ emotion.name }}"
+                            data-style-tag="{{ emotion.style_tag }}">
+                        <span class="emotion-emoji">{{ emotion.emoji }}</span>
+                        <span class="emotion-label">{{ emotion.name }}</span>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="modal-cancel" class="btn btn-ghost">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rephrase Results Panel (slides up from bottom) -->
+    <div id="rephrase-panel" class="slide-panel" aria-hidden="true">
+        <div class="slide-panel-card">
+            <div class="slide-panel-header">
+                <h2 class="slide-panel-title">
+                    <i data-lucide="languages" class="icon-sm"></i>
+                    Rephrased for you
+                </h2>
+                <button id="rephrase-close" class="btn-icon"
+                        aria-label="Close">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="slide-panel-body">
+                <!-- Level toggle -->
+                <div class="level-toggle" role="radiogroup"
+                     aria-label="Simplification level">
+                    <button class="level-btn active" data-level="simple">
+                        Simple
+                    </button>
+                    <button class="level-btn" data-level="simpler">
+                        Simpler
+                    </button>
+                    <button class="level-btn" data-level="simplest">
+                        Simplest
+                    </button>
+                </div>
+
+                <!-- Original text -->
+                <div class="rephrase-section">
+                    <span class="rephrase-label">They said:</span>
+                    <p class="rephrase-original" id="rephrase-original"></p>
+                </div>
+
+                <!-- Simplified text -->
+                <div class="rephrase-section rephrase-result">
+                    <span class="rephrase-label">This means:</span>
+                    <p class="rephrase-simplified"
+                       id="rephrase-simplified"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <!-- CSRF token for API calls -->
+    <script>
+        window.CSRF_TOKEN = '{{ csrf_token }}';
+        window.API = {
+            categories: '{% url "communicator:api-category-list" %}',
+            emotions: '{% url "communicator:api-emotion-list" %}',
+            communicate: '{% url "communicator:api-communicate" %}',
+            rephrase: '{% url "communicator:api-rephrase" %}',
+            tts: '{% url "communicator:api-tts" %}',
+        };
+    </script>
+
+    <!-- App scripts (Part 4 builds these fully) -->
+    <script src="{% static 'communicator/js/board.js' %}" defer></script>
+
+    <!-- Initialise Lucide icons -->
+    <script>lucide.createIcons();</script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
+

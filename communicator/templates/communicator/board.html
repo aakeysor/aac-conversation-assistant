@@ -1,0 +1,147 @@
+
+{% extends "communicator/base.html" %}
+{% load static %}
+
+{% block title %}AAC Communicator — Home{% endblock %}
+
+{% block content %}
+<main id="main-content" class="board-layout">
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!--  SECTION 1: INCOMING COMPREHENSION AID                     -->
+    <!--  Someone speaks TO the user → transcribe → rephrase        -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <section class="incoming-panel" aria-label="Listen and understand">
+        <div class="panel-header">
+            <div class="panel-label">
+                <i data-lucide="ear" class="icon-sm"></i>
+                <span>Understand Others</span>
+            </div>
+        </div>
+
+        <div class="incoming-content">
+            <!-- Transcription display -->
+            <div class="transcript-box" id="transcript-box">
+                <p class="transcript-placeholder" id="transcript-placeholder">
+                    Tap <strong>Listen</strong> when someone is speaking to you
+                </p>
+                <p class="transcript-text" id="transcript-text"
+                   aria-live="polite" hidden></p>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="incoming-actions">
+                <button id="listen-btn" class="btn btn-listen" type="button">
+                    <i data-lucide="mic" class="icon"></i>
+                    <span>Listen</span>
+                </button>
+                <button id="rephrase-btn" class="btn btn-rephrase"
+                        type="button" disabled>
+                    <i data-lucide="repeat-2" class="icon"></i>
+                    <span>Rephrase</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Divider -->
+    <div class="flow-divider">
+        <span class="divider-label">Your Voice</span>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!--  SECTION 2: OUTGOING COMMUNICATION                         -->
+    <!--  User builds a phrase → emotion picker → TTS speaks it     -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+
+    <!-- Phrase builder bar -->
+    <section class="phrase-bar" aria-label="Build your message">
+        <div class="phrase-display" id="phrase-display">
+            <p class="phrase-placeholder" id="phrase-placeholder">
+                Tap phrases to communicate...
+            </p>
+            <p class="phrase-text" id="phrase-text"
+               aria-live="polite" hidden></p>
+        </div>
+        <div class="phrase-actions">
+            <button id="speak-btn" class="btn btn-speak" type="button"
+                    disabled aria-label="Speak">
+                <i data-lucide="volume-2" class="icon"></i>
+            </button>
+            <button id="clear-btn" class="btn btn-clear" type="button"
+                    disabled aria-label="Clear text">
+                <i data-lucide="trash-2" class="icon"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- AI Suggestions -->
+    <section class="suggestions-panel"
+             aria-label="AI phrase suggestions">
+        <div class="suggestions-header">
+            <i data-lucide="sparkles" class="icon-sm icon-accent"></i>
+            <span class="suggestions-title">AI Suggestions</span>
+        </div>
+        <div class="suggestions-grid" id="suggestions-grid">
+            {% for phrase in suggestion_phrases %}
+            <button class="suggestion-btn" data-phrase="{{ phrase.text }}">
+                {{ phrase.text }}
+            </button>
+            {% empty %}
+            <p class="suggestions-empty">
+                Start a conversation to get suggestions
+            </p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Category grid -->
+    <section class="category-section" aria-label="Phrase categories">
+        <div class="category-grid" id="category-grid">
+            {% for category in categories %}
+            <a href="{% url 'communicator:category' slug=category.slug %}"
+               class="category-card{% if category.is_urgent %} category-card--urgent{% endif %}{% if category.slug == 'keyboard' %} category-card--keyboard{% endif %}"
+               data-slug="{{ category.slug }}">
+                <span class="category-emoji">{{ category.emoji }}</span>
+                <span class="category-name">{{ category.name }}</span>
+                <i data-lucide="chevron-right"
+                   class="category-arrow"></i>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Urgent button -->
+    {% if urgent_category %}
+    <section class="urgent-section" aria-label="Emergency">
+        <a href="{% url 'communicator:category' slug=urgent_category.slug %}"
+           class="btn btn-urgent" id="urgent-btn">
+            <i data-lucide="alert-circle" class="icon-lg"></i>
+            <span>URGENT</span>
+        </a>
+    </section>
+    {% endif %}
+
+    <!-- Keyboard input (toggleable) -->
+    <section class="keyboard-section" id="keyboard-section" hidden>
+        <div class="keyboard-input-wrapper">
+            <input type="text" id="keyboard-input"
+                   class="keyboard-input"
+                   placeholder="Type your message..."
+                   autocomplete="off"
+                   aria-label="Type a message">
+            <button id="keyboard-send" class="btn btn-send" type="button">
+                <i data-lucide="send" class="icon"></i>
+            </button>
+        </div>
+    </section>
+
+</main>
+
+<!-- Settings fab -->
+<a href="{% url 'communicator:settings' %}"
+   class="fab fab-settings" aria-label="Settings">
+    <i data-lucide="settings"></i>
+</a>
+{% endblock %}
+

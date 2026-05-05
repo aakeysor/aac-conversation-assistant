@@ -1,0 +1,66 @@
+
+{% extends "communicator/base.html" %}
+{% load static %}
+
+{% block title %}{{ category.emoji }} {{ category.name }} — AAC{% endblock %}
+
+{% block content %}
+<main id="main-content" class="category-layout">
+
+    <!-- Category header with back navigation -->
+    <header class="category-header">
+        <a href="{% url 'communicator:board' %}"
+           class="btn btn-back" aria-label="Back to board">
+            <i data-lucide="arrow-left" class="icon"></i>
+        </a>
+        <div class="category-title-group">
+            <span class="category-title-emoji">{{ category.emoji }}</span>
+            <h1 class="category-title">{{ category.name }}</h1>
+        </div>
+        <div class="header-spacer"></div>
+    </header>
+
+    <!-- Phrase builder bar (same as board) -->
+    <section class="phrase-bar" aria-label="Build your message">
+        <div class="phrase-display" id="phrase-display">
+            <p class="phrase-placeholder" id="phrase-placeholder">
+                Tap phrases to communicate...
+            </p>
+            <p class="phrase-text" id="phrase-text"
+               aria-live="polite" hidden></p>
+        </div>
+        <div class="phrase-actions">
+            <button id="speak-btn" class="btn btn-speak" type="button"
+                    disabled aria-label="Speak">
+                <i data-lucide="volume-2" class="icon"></i>
+            </button>
+            <button id="clear-btn" class="btn btn-clear" type="button"
+                    disabled aria-label="Clear text">
+                <i data-lucide="trash-2" class="icon"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- Phrase grid -->
+    <section class="phrase-grid-section"
+             aria-label="{{ category.name }} phrases">
+        <div class="phrase-grid" id="phrase-grid">
+            {% for phrase in phrases %}
+            <button class="phrase-btn{% if category.is_urgent %} phrase-btn--urgent{% endif %}"
+                    data-phrase="{{ phrase.text }}"
+                    type="button">
+                {% if phrase.emoji %}
+                <span class="phrase-emoji">{{ phrase.emoji }}</span>
+                {% endif %}
+                <span class="phrase-label">{{ phrase.text }}</span>
+            </button>
+            {% empty %}
+            <p class="empty-state">
+                No phrases in this category yet.
+            </p>
+            {% endfor %}
+        </div>
+    </section>
+
+</main>
+{% endblock %}
